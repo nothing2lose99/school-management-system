@@ -31,6 +31,13 @@ jobs:
             echo "::error::Chưa đặt VITE_API_URL (Settings > Secrets and variables > Actions > tab Variables), vd. https://xxx.onrender.com"
             exit 1
           fi
+          case "${{ vars.VITE_API_URL }}" in
+            http://*|https://*) ;;
+            *) echo "::error::VITE_API_URL phải là URL đầy đủ của API server, bắt đầu bằng https://"; exit 1 ;;
+          esac
+          case "${{ vars.VITE_API_URL }}" in
+            *github.io*) echo "::error::VITE_API_URL đang trỏ về GitHub Pages. Phải là URL của API server (Render...), vd. https://xxx.onrender.com"; exit 1 ;;
+          esac
 
       - run: npm ci
 
