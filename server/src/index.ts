@@ -15,7 +15,13 @@ import { dashboardRouter } from './routes/dashboard';
 initDatabase(runMigrations);
 
 const app = express();
-app.use(cors());
+// CORS_ORIGIN: danh sách origin cho phép, cách nhau bởi dấu phẩy (vd. https://nothing2lose99.github.io). Bỏ trống = cho phép tất cả.
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim()) : true,
+    exposedHeaders: ['Content-Disposition'], // để client đọc được tên file khi tải xuống (khác domain)
+  }),
+);
 app.use(express.json({ limit: '5mb' })); // đủ cho ảnh đại diện (đã thu nhỏ ở client)
 
 // Tự lưu dữ liệu ra file local sau mỗi thao tác ghi thành công

@@ -2,6 +2,9 @@ import type { FieldErrors } from '@sm/shared';
 
 const TOKEN_KEY = 'sm_token';
 
+/** URL gốc của API server. Local dev để trống (dùng Vite proxy); production đặt VITE_API_URL, vd. https://my-api.onrender.com */
+const API_BASE = `${(import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')}/api`;
+
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
   set: (t: string) => localStorage.setItem(TOKEN_KEY, t),
@@ -27,7 +30,7 @@ const authHeader = (): Record<string, string> => {
 async function handleError(res: Response): Promise<never> {
   if (res.status === 401 && tokenStore.get()) {
     tokenStore.clear();
-    window.location.href = '/login';
+    window.location.href = `${import.meta.env.BASE_URL}login`;
   }
   const data = await res.json().catch(() => ({}));
   if (data.code === 'PASSWORD_CHANGE_REQUIRED') {
@@ -37,7 +40,7 @@ async function handleError(res: Response): Promise<never> {
 }
 
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
-  const res = await fetch(`/api${url}`, {
+  const res = await fetch(`${API_BASE}${url}`, {
     method,
     headers: { 'Content-Type': 'application/json', ...authHeader() },
     body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -49,7 +52,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 
 /** Tải file nhị phân và kích hoạt lưu file trên trình duyệt */
 async function download(url: string, fallbackName: string) {
-  const res = await fetch(`/api${url}`, { headers: authHeader() });
+  const res = await fetch(`${API_BASE}${url}`, { headers: authHeader() });
   if (!res.ok) return handleError(res);
   const blob = await res.blob();
   const disposition = res.headers.get('Content-Disposition') ?? '';
@@ -64,7 +67,7 @@ async function download(url: string, fallbackName: string) {
 
 /** Gửi file thô (application/octet-stream) */
 async function upload<T>(url: string, file: File): Promise<T> {
-  const res = await fetch(`/api${url}`, {
+  const res = await fetch(`${API_BASE}${url}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/octet-stream', ...authHeader() },
     body: file,
